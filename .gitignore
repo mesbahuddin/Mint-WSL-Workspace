@@ -1,0 +1,9 @@
+# Local WSL state — not source files
+LinuxMint-WSL-Fresh/distro/
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.tmp
+*.log

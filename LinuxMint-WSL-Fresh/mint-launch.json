@@ -1,0 +1,5 @@
+{
+    "Port":  3390,
+    "LinuxUser":  "mesbah",
+    "DistroName":  "LinuxMint"
+}
