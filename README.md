@@ -2,7 +2,11 @@
 
 Run Linux Mint 22.3 Cinnamon on WSL 2 in a Windows Remote Desktop window. The base setup uses an Ubuntu helper and works without Docker Desktop.
 
-## Set up a new PC
+## Install Backplane directly on Windows
+
+For the native Windows x64 app, download [Windows-Backplane-Setup.zip](Windows-Backplane-Setup.zip) and follow the [Windows setup guide](Windows-Backplane-Setup/README.md). It installs Backplane for your account with the Git shell fix, desktop and Start menu shortcuts, and an uninstaller. This setup works without Mint, WSL or Docker.
+
+## Set up Mint on a new PC
 
 1. Download [Mint-WSL-Setup.zip](Mint-WSL-Setup.zip) and extract it, or clone this repository and open `Mint-WSL-Setup`.
 2. Follow the [Windows and Mint installation guide](Mint-WSL-Setup/README.md) for the desktop, RDP window settings and optional NVIDIA acceleration.

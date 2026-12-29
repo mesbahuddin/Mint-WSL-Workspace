@@ -1,3 +1,5 @@
 # Keep the portable installer byte-identical on Windows and Linux.
 Mint-WSL-Setup/** text eol=lf
 Mint-WSL-Setup.zip binary
+Windows-Backplane-Setup/** text eol=lf
+Windows-Backplane-Setup.zip binary

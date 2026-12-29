@@ -49,6 +49,21 @@ Agent binaries alone do not establish sign-in or message delivery. If a chat sta
 
 ## Backplane on Windows
 
+### Install on another Windows PC
+
+Download [Windows-Backplane-Setup.zip](Windows-Backplane-Setup.zip) or use [Windows-Backplane-Setup](Windows-Backplane-Setup/README.md) in a clone. This package is separate from the Mint ZIP. Follow the [new-PC instructions](Windows-Backplane-Setup/README.md#install-on-a-new-pc), then run the following in the extracted folder as the intended Windows user.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\Install-Backplane.ps1
+```
+
+- Fresh x64 installs use the latest stable Backplane release with the native Windows ZIP. The Windows build is experimental. Setup verifies GitHub's SHA-256 digest, locates Git for Windows or installs it via WinGet, and sets up the launcher, shortcuts and uninstall entry. Use `-NoLaunch` to skip launching and checking the desktop and hub.
+- The package uses `Backplane.Common.ps1` to locate Git, including per-user installs. Its launcher applies the same shell fix as this PC. On a package-managed PC, stop the app and hub before rerunning setup to repair the shortcuts. Use Backplane's own updater for later versions.
+- **This PC predates the package.** Its original launcher and uninstall helper remain in place. Setup refuses to take ownership of this existing installation. Use the manual recovery steps below for this PC.
+- Testing on 2026-12-29 used the verified v0.17.3 archive, temporary install and shortcut folders, a separate registry key and a test hub. Checks covered the folder fix, damaged download rejection, shortcut repair, conflicts, cancellation and removal with retained data. A full first run on a clean PC with Git missing and a new GUI session remains unverified.
+
+### Original Windows installation
+
 The native Windows installation of Backplane **v0.17.3** runs independently of Mint. The portable Mint installer does not install the Windows app or its local shortcuts. The two hubs keep separate project lists and settings. Edits made from either app affect the same files when both point to the same folder.
 
 | Task | Windows instructions |
@@ -70,12 +85,12 @@ When the Windows hub registered the existing Altium folder on this PC, Backplane
 
 The registered design contains one Altium `.PcbDoc` and eight `.SchDoc` files. Adding the folder did not convert them. For native KiCad editing, import into a separate sibling folder such as `EL.001.002.03-00 (KICAD PRJ)` and keep the Altium originals.
 
-### Recover from “cannot resolve Windows folder”
+### Recover from “cannot resolve Windows folder” on the original PC
 
 On this PC, Backplane found `C:\ST\STM32CubeCLT_1.22.0\Make\bin\sh.exe` first. That shell lacked `cygpath`, which Backplane uses to translate Windows drive paths. The launcher puts Git for Windows first on PATH for Backplane and its child processes only. The system PATH and STM32 installation are unchanged.
 
 1. Check the workspace with `Test-Path -LiteralPath 'G:\AI_Workspace\Backplane_Workspace'`. Repeat with the full project path. Run `Get-Command sh.exe -All` to see the shell order. Verify Git for Windows with `& "$env:ProgramFiles\Git\bin\sh.exe" -c 'command -v cygpath'`. This returned `/usr/bin/cygpath` here.
-2. If an update replaces the shortcuts or another PC has the same conflict, recreate the launcher below in `%LOCALAPPDATA%\Backplane\Start-Backplane.ps1` after installing Git for Windows and Backplane. Adjust the paths for a custom installation.
+2. If an update replaces the original shortcuts, recreate the launcher below in `%LOCALAPPDATA%\Backplane\Start-Backplane.ps1` after installing Git for Windows and Backplane. Adjust the paths for a custom installation.
 3. Point both Windows shortcuts at `powershell.exe` with arguments `-NoLogo -NoProfile -WindowStyle Hidden -File "<full path to Start-Backplane.ps1>"`. Use the actual absolute path inside the quotes.
 4. Save work, wait for active turns to finish and close the Windows app. Run `& "$env:LOCALAPPDATA\Backplane\backplane.exe" hub stop` in PowerShell. Wait until `hub status` reports that the guard has stopped. Reopen through the shortcut so the new hub inherits the corrected PATH. Browse to the folder again to verify access.
 
@@ -99,4 +114,4 @@ The root `.backplane.json` selects `2_MCU_Memory/MCU_Memory.kicad_pro`. The tree
 - Keep the live disk and setup cache out of Git. A clone rebuilds the environment from source. It cannot restore accounts, projects, hub history or the live Linux filesystem.
 - For a snapshot, save work and stop Mint first. Export to a private location outside this repository with `wsl.exe --export LinuxMint "D:\Backups\LinuxMint.tar"` after creating the destination folder. The export can contain credentials. Back up Windows projects separately.
 - Preserve existing distros and disk folders. Use a fresh name, install root and free port for a second instance. Unregistering a distro deletes its data.
-- After editing the portable setup folder, refresh `SHA256SUMS.txt` and the ZIP together. Keep Linux scripts in LF format. Never commit passwords, tokens, Linux home directories or exported disks.
+- After editing either setup folder, refresh `SHA256SUMS.txt` and the ZIP together. Keep Linux scripts in LF format. Never commit passwords, tokens, Linux home directories or exported disks.
