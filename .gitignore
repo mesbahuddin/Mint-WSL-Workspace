@@ -1,5 +1,7 @@
 # Local WSL state — not source files
 LinuxMint-WSL-Fresh/distro/
+LinuxMint-WSL-Fresh/cache/
+*.vhdx
 
 # OS and editor noise
 .DS_Store

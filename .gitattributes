@@ -1,0 +1,3 @@
+# Keep the portable installer byte-identical on Windows and Linux.
+Mint-WSL-Setup/** text eol=lf
+Mint-WSL-Setup.zip binary
