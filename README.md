@@ -6,7 +6,7 @@ Run Linux Mint 22.3 Cinnamon on WSL 2 in a Windows Remote Desktop window. The ba
 
 1. Download [Mint-WSL-Setup.zip](Mint-WSL-Setup.zip) and extract it, or clone this repository and open `Mint-WSL-Setup`.
 2. Follow the [Windows and Mint installation guide](Mint-WSL-Setup/README.md) for the desktop, RDP window settings and optional NVIDIA acceleration.
-3. For the electronics workspace, follow [Backplane and CAD setup](Mint-WSL-Setup/BACKPLANE.md). It covers KiCad, the FreeCAD 26.3 workaround and opening an existing project.
+3. Follow [Backplane v0.17.3 and CAD setup](Mint-WSL-Setup/BACKPLANE.md) to install or update Backplane, configure KiCad, recover FreeCAD 26.3 if needed and open an existing project.
 
 ## Continue on the original PC
 

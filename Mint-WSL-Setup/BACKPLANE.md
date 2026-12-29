@@ -2,9 +2,11 @@
 
 Complete the [Mint desktop setup](README.md) first. Run the Linux commands below in a Bash terminal **inside Cinnamon over Remote Desktop** as your regular Mint user. The Mint installer and Docker Desktop play no role in managing Backplane's CAD tools.
 
-## Install and open Backplane
+## Install or upgrade to Backplane v0.17.3
 
-The original PC uses [Backplane v0.16.5](https://github.com/BackplaneWorks/Backplane/releases/tag/v0.16.5). The following commands use that release's installer. For a newer build, use the [official Linux installation instructions](https://github.com/BackplaneWorks/Backplane#install) instead. Updates can change the interface and the CAD versions offered.
+Use [Backplane v0.17.3](https://github.com/BackplaneWorks/Backplane/releases/tag/v0.17.3) to match the release installed on the original PC on 2026-12-29. For an upgrade, finish active tasks and close the desktop app first. Run the same installer as the existing Mint user and keep `~/.backplane/hub` in place. The upgrade from v0.16.5 preserved the existing CAD tools.
+
+The commands below verify the installer before running it. The installer then checks the Linux archive. For a different version, follow the [upstream installation guide](https://github.com/BackplaneWorks/Backplane#install) and use the checksum for that release.
 
 ```bash
 sudo apt-get update
@@ -14,27 +16,39 @@ sudo apt-get install -y ca-certificates curl git libxcb-cursor0
   installer=$(mktemp)
   trap 'rm -f -- "$installer"' EXIT
   curl -fL --retry 3 -o "$installer" \
-    https://github.com/BackplaneWorks/Backplane/releases/download/v0.16.5/install.sh
+    https://github.com/BackplaneWorks/Backplane/releases/download/v0.17.3/install.sh
+  printf '%s  %s\n' \
+    'acd2c5389443a6994f53ca25f95e402cceb468b6b92b543dc395e4a3aea8c362' \
+    "$installer" | sha256sum -c -
   sh "$installer"
 )
 ```
 
-After the installer succeeds, open **Backplane** from the Mint menu or run `"$HOME/.local/bin/backplane-app"`. The menu launcher and the command use the build listed in `~/.local/share/backplane/CURRENT`. The app starts a local hub. Check it from another Mint terminal with `"$HOME/.local/bin/backplane" hub status`.
+Open **Backplane** from the Mint menu or run `"$HOME/.local/bin/backplane-app"`. If asked for the hub folder, choose the default on a fresh PC or select your existing hub folder when upgrading. In a second Mint terminal, check the selected build and the running hub.
+
+```bash
+cat "$HOME/.local/share/backplane/CURRENT"
+"$HOME/.local/bin/backplane" hub status
+```
+
+Immediately after this upgrade, the expected results are `v0.17.3` and `Running v0.17.3`. The original PC used port `3800`. Backplane can update automatically. Check **Settings → Network and updates** for the version and release channel.
 
 ## Choose tools during onboarding
 
-1. Under **Agents**, choose a provider if you want AI assistance. Install and sign in to the selected CLI in Mint, then select its model in Backplane. Accounts and tokens must be set up separately on each PC. To check message delivery, ask for a short reply without edits.
-2. Under **Design tools**, let Backplane install its own KiCad fork. The original build was `10.99.0-bp.13.5`. Its `bin/kicad-cli version` reports `10.99.0`. Use the full executable path because it may be absent from the shell PATH.
+The [v0.17.3 setup guide](https://github.com/BackplaneWorks/Backplane/blob/v0.17.3/docs/onboarding.md) describes three screens. After **Welcome**, use **Agents and tools** and **Start building**. On an existing installation, return to the relevant step through **Settings → Setup**.
+
+1. Under **Agents and tools**, select a provider if you want AI assistance. Sign in to its CLI in Mint, select a model and ask for a short reply without edits. Set up accounts separately on each PC.
+2. On the same screen, let Backplane download its KiCad fork. The original PC retained `10.99.0-bp.13.5`. Its `bin/kicad-cli version` reports `10.99.0`. Use the full path because the managed CLI may be absent from the shell PATH.
 3. For mechanical work, select the tools you need. Backplane installed SolidCraft `0.50.0` on the original PC. Try the built-in FreeCAD installer first. If it succeeds, skip the workaround. Separate desktop AppImages are unnecessary for this setup.
-4. At **First project**, select an existing project folder or create an empty one. See the [Proto-stack example](#open-proto-stack) below.
+4. In **Start building**, pick an existing folder or use the default and choose **Create project and open**. See the [Proto-stack example](#open-proto-stack) below.
 
 ## FreeCAD 26.3 recovery for Linux x86_64
 
-Backplane 0.16.5 can display the following message.
+Use this recovery only if the built-in installation fails with the message seen on v0.16.5 and you need FreeCAD 26.3.
 
 > The latest FreeCAD release has no download for Linux-x86_64.
 
-The [installer's filename filter](https://github.com/BackplaneWorks/Backplane/blob/v0.16.5/native/host/src/settings/tools_install.rs) expected an extra suffix after the architecture. The [official FreeCAD 26.3 release](https://github.com/FreeCAD/FreeCAD/releases/tag/26.3) provides `FreeCAD_26.3-Linux-x86_64.AppImage`. The following workaround uses that exact asset and its published SHA-256. It assumes the default Backplane hub location.
+The [v0.17.3 installer](https://github.com/BackplaneWorks/Backplane/blob/v0.17.3/native/host/src/settings/tools_install.rs) still expects an extra hyphen after the architecture. The [official FreeCAD 26.3 release](https://github.com/FreeCAD/FreeCAD/releases/tag/26.3) provides `FreeCAD_26.3-Linux-x86_64.AppImage`. The workaround below uses that exact asset and its published SHA-256. It assumes the default Backplane hub location.
 
 If `~/.backplane/hub/freecad/command` already names a working executable, go straight to the verification step. Otherwise run the whole block together. It only downloads when the version folder is absent, checks the binary before registration and preserves an existing command pointing elsewhere.
 
@@ -78,7 +92,7 @@ cat "$HOME/.backplane/hub/freecad/command"
 "$HOME/.backplane/hub/freecad/26.3/usr/bin/freecadcmd" --version
 ```
 
-Expect an absolute path ending in `/26.3/usr/bin/freecadcmd` and a version beginning with `FreeCAD 26.3`. Reopen Backplane and check **Design tools**. If prompted, paste the full path printed by `cat` into **Locate FreeCAD** and choose **Use this path**. On the original PC it is `/home/mesbah/.backplane/hub/freecad/26.3/usr/bin/freecadcmd`. **Try again** can rerun the same failed download on 0.16.5.
+Expect an absolute path ending in `/26.3/usr/bin/freecadcmd` and a version beginning with `FreeCAD 26.3`. Reopen Backplane and check FreeCAD under **Settings → Setup → Agents and tools**. If asked to locate FreeCAD, paste the full path printed by `cat`. On the original PC it is `/home/mesbah/.backplane/hub/freecad/26.3/usr/bin/freecadcmd`.
 
 ## Open Proto-stack
 

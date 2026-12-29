@@ -2,7 +2,7 @@
 
 This folder contains a clean installer for Linux Mint 22.3 Cinnamon as a separate WSL 2 distribution, with xrdp for a full desktop in Windows Remote Desktop. The Mint image includes its normal desktop applications. The installer adds only the packages needed to run Mint through xrdp. It does not install Backplane, CAD applications, or an AI agent CLI. Docker Desktop is not used.
 
-After Mint is installed, Backplane and its CAD tools are installed separately. See [Backplane on Mint WSL](BACKPLANE.md), including the workaround for Backplane's FreeCAD release detection error.
+After the desktop is ready, follow [Backplane v0.17.3 on Mint WSL](BACKPLANE.md). The guide includes the verified installer checksum, upgrade steps and FreeCAD recovery instructions.
 
 ## Requirements
 
